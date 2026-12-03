@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TWISTLE — The sliding-letter word game</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#12141c;color:#e8eaf0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 12px 14px}
+header{text-align:center;margin-bottom:6px}
+h1{font-size:42px;letter-spacing:6px;font-weight:900;line-height:1}
+.subtitle{color:#9aa3b8;font-size:15px;margin-top:4px;letter-spacing:1px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:8px 0}
+button{background:#1c1f2b;color:#e8eaf0;border:1px solid #343a4d;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
+button:hover{border-color:#5b6a8f;background:#242938}
+button.active{background:#3aa655;border-color:#3aa655;color:#fff}
+.hard-wrap{display:flex;align-items:center;gap:6px;background:#1c1f2b;border:1px solid #343a4d;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700}
+#message{min-height:28px;font-size:17px;font-weight:700;color:#ffd75e;text-align:center;margin:2px 0 6px}
+main{display:flex;gap:16px;align-items:flex-start;justify-content:center;width:100%;max-width:1180px}
+.left{display:flex;flex-direction:column;align-items:center}
+.right{display:flex;flex-direction:column;gap:12px;width:360px;flex-shrink:0}
+.card{background:#1c1f2b;border:1px solid #2b3042;border-radius:16px;padding:14px 16px}
+.card h2{font-size:19px;margin-bottom:8px;letter-spacing:1px}
+#board{display:grid;grid-template-columns:repeat(5,56px);gap:6px;justify-content:center}
+.tile{width:56px;height:56px;border:2px solid #343a4d;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;text-transform:uppercase;background:#171a24}
+.tile.filled{border-color:#6b7694}
+.tile.correct{background:#3aa655;border-color:#3aa655;color:#fff}
+.tile.present{background:#c9a227;border-color:#c9a227;color:#fff}
+.tile.absent{background:#3a3f4d;border-color:#3a3f4d;color:#fff}
+.flip{animation:flip .55s ease both}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+#trail{margin-top:10px;width:330px}
+#trail h3{font-size:15px;text-align:center;color:#9aa3b8;margin-bottom:6px;letter-spacing:1px}
+.trail-row{display:grid;grid-template-columns:repeat(5,56px);gap:6px;justify-content:center;margin-bottom:4px}
+.trail-cell{height:30px;border-radius:8px;background:#1c1f2b;border:1px solid #2b3042;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#ffd75e}
+#keyboard{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.kb-row{display:flex;gap:5px;justify-content:center}
+.key{min-width:40px;height:50px;padding:0 8px;border-radius:9px;background:#2a2f42;color:#fff;border:1px solid #3a4058;font-size:16px;font-weight:800;cursor:pointer;text-transform:uppercase}
+.key.wide{min-width:64px;font-size:13px}
+.key.correct{background:#3aa655;border-color:#3aa655}
+.key.present{background:#c9a227;border-color:#c9a227}
+.key.absent{background:#3a3f4d;border-color:#3a3f4d;color:#aab0c2}
+#howto p{font-size:14.5px;line-height:1.45;color:#cdd3e4;margin-bottom:7px}
+.example-row{display:flex;gap:5px;margin:7px 0 3px}
+.ex-tile{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff}
+.ex-correct{background:#3aa655}.ex-present{background:#c9a227}.ex-absent{background:#3a3f4d}
+.ex-arrow{width:42px;text-align:center;font-size:16px;color:#ffd75e;font-weight:900}
+.legend{font-size:13.5px;color:#cdd3e4;line-height:1.5}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:10px}
+.stats-grid b{font-size:26px;display:block}
+.stats-grid span{font-size:11px;color:#9aa3b8;text-transform:uppercase;letter-spacing:.5px}
+#distBars{display:flex;flex-direction:column;gap:4px}
+.dist-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.dist-bar{background:#3aa655;border-radius:4px;min-width:22px;text-align:right;padding:2px 6px;font-weight:800;color:#fff}
+.hidden{display:none!important}
+#endPanel{text-align:center}
+#endTitle{font-size:26px;margin-bottom:4px}
+#endAnswer{font-size:20px;color:#ffd75e;font-weight:900;letter-spacing:3px;margin-bottom:10px}
+#shareText{width:100%;min-height:86px;background:#12141c;color:#e8eaf0;border:1px solid #343a4d;border-radius:10px;padding:9px;font-size:14px;margin:10px 0;resize:vertical}
+.end-actions{display:flex;gap:8px;justify-content:center}
+#shareBtn{background:#3aa655;border-color:#3aa655;color:#fff}
+@media(max-width:900px){main{flex-direction:column;align-items:center}.right{width:100%;max-width:520px}}
+</style>
+</head>
+<body>
+<header><h1>TWISTLE</h1><div class="subtitle">The sliding-letter word game</div></header>
+<div class="controls">
+<button id="dailyBtn" type="button">Daily</button>
+<button id="endlessBtn" type="button">Endless</button>
+<label class="hard-wrap"><input id="hardToggle" type="checkbox"> Hard mode</label>
+<button id="howtoBtn" type="button">How to Play</button>
+<button id="statsBtn" type="button">Stats</button>
+</div>
+<div id="message" role="status" aria-live="polite"></div>
+<main>
+<section class="left">
+<div id="board" aria-label="Game board"></div>
+<div id="trail"><h3>TWIST TRAIL</h3></div>
+<div id="keyboard" aria-label="Keyboard"></div>
+</section>
+<aside class="right">
+<section id="howto" class="card">
+<h2>How to Play</h2>
+<p>Guess the 5-letter word in 6 tries. Type a word and press Enter.</p>
+<p><b style="color:#3aa655">Green</b> = right letter, right spot. <b style="color:#c9a227">Yellow</b> = letter is in the word, wrong spot. <b style="color:#9aa3b8">Gray</b> = letter is not in the word.</p>
+<p><b>The Twist:</b> after each wrong guess, the Twist Trail shows how the answer's letters slide in the alphabet compared with your guess, position by position.</p>
+<p>↑ = the answer letter is later in the alphabet · ↓ = earlier · = = same letter. Dots show distance: 1 dot = 1–5 steps, 2 dots = 6–13 steps, 3 dots = 14–25 steps. Use alphabet reasoning to close in!</p>
+<p><b>Example — you guess CRANE:</b></p>
+<div class="example-row">
+<div class="ex-tile ex-correct">C</div>
+<div class="ex-tile ex-absent">R</div>
+<div class="ex-tile ex-present">A</div>
+<div class="ex-tile ex-absent">N</div>
+<div class="ex-tile ex-absent">E</div>
+</div>
+<div class="example-row">
+<div class="ex-arrow">=</div>
+<div class="ex-arrow">↓••</div>
+<div class="ex-arrow">↑•</div>
+<div class="ex-arrow">↓•••</div>
+<div class="ex-arrow">↑••</div>
+</div>
+<p class="legend">C is correct (=). A is in the word but in another spot, and this position's answer letter is a little after A (↑•). R, N and E are not in the word; their arrows still hint where each answer letter sits in the alphabet.</p>
+<p class="legend">Hard mode: revealed hints must be reused in later guesses.</p>
+</section>
+<section id="statsPanel" class="card hidden">
+<h2>Statistics</h2>
+<div class="stats-grid">
+<div><b id="statPlayed">0</b><span>Played</span></div>
+<div><b id="statWinPct">0</b><span>Win %</span></div>
+<div><b id="statStreak">0</b><span>Streak</span></div>
+<div><b id="statMaxStreak">0</b><span>Max streak</span></div>
+</div>
+<h2 style="font-size:15px">Guess distribution</h2>
+<div id="distBars"></div>
+</section>
+<section id="endPanel" class="card hidden">
+<div id="endTitle">You win!</div>
+<div id="endAnswer"></div>
+<textarea id="shareText" readonly></textarea>
+<div class="end-actions">
+<button id="shareBtn" type="button">Share</button>
+<button id="againBtn" type="button">Play again</button>
+</div>
+</section>
+</aside>
+</main>
+<script src="src/words.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
