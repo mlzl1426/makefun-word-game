@@ -1,133 +1,129 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TWISTLE — The sliding-letter word game</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEXCHAIN — Chain-Draft Word Duels</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#12141c;color:#e8eaf0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 12px 14px}
-header{text-align:center;margin-bottom:6px}
-h1{font-size:42px;letter-spacing:6px;font-weight:900;line-height:1}
-.subtitle{color:#9aa3b8;font-size:15px;margin-top:4px;letter-spacing:1px}
-.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:8px 0}
-button{background:#1c1f2b;color:#e8eaf0;border:1px solid #343a4d;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
-button:hover{border-color:#5b6a8f;background:#242938}
-button.active{background:#3aa655;border-color:#3aa655;color:#fff}
-.hard-wrap{display:flex;align-items:center;gap:6px;background:#1c1f2b;border:1px solid #343a4d;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700}
-#message{min-height:28px;font-size:17px;font-weight:700;color:#ffd75e;text-align:center;margin:2px 0 6px}
-main{display:flex;gap:16px;align-items:flex-start;justify-content:center;width:100%;max-width:1180px}
-.left{display:flex;flex-direction:column;align-items:center}
-.right{display:flex;flex-direction:column;gap:12px;width:360px;flex-shrink:0}
-.card{background:#1c1f2b;border:1px solid #2b3042;border-radius:16px;padding:14px 16px}
-.card h2{font-size:19px;margin-bottom:8px;letter-spacing:1px}
-#board{display:grid;grid-template-columns:repeat(5,56px);gap:6px;justify-content:center}
-.tile{width:56px;height:56px;border:2px solid #343a4d;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;text-transform:uppercase;background:#171a24}
-.tile.filled{border-color:#6b7694}
-.tile.correct{background:#3aa655;border-color:#3aa655;color:#fff}
-.tile.present{background:#c9a227;border-color:#c9a227;color:#fff}
-.tile.absent{background:#3a3f4d;border-color:#3a3f4d;color:#fff}
-.flip{animation:flip .55s ease both}
-@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-.shake{animation:shake .45s ease}
-@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-#trail{margin-top:10px;width:330px}
-#trail h3{font-size:15px;text-align:center;color:#9aa3b8;margin-bottom:6px;letter-spacing:1px}
-.trail-row{display:grid;grid-template-columns:repeat(5,56px);gap:6px;justify-content:center;margin-bottom:4px}
-.trail-cell{height:30px;border-radius:8px;background:#1c1f2b;border:1px solid #2b3042;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#ffd75e}
-#keyboard{margin-top:10px;display:flex;flex-direction:column;gap:6px;align-items:center}
-.kb-row{display:flex;gap:5px;justify-content:center}
-.key{min-width:40px;height:50px;padding:0 8px;border-radius:9px;background:#2a2f42;color:#fff;border:1px solid #3a4058;font-size:16px;font-weight:800;cursor:pointer;text-transform:uppercase}
-.key.wide{min-width:64px;font-size:13px}
-.key.correct{background:#3aa655;border-color:#3aa655}
-.key.present{background:#c9a227;border-color:#c9a227}
-.key.absent{background:#3a3f4d;border-color:#3a3f4d;color:#aab0c2}
-#howto p{font-size:14.5px;line-height:1.45;color:#cdd3e4;margin-bottom:7px}
-.example-row{display:flex;gap:5px;margin:7px 0 3px}
-.ex-tile{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff}
-.ex-correct{background:#3aa655}.ex-present{background:#c9a227}.ex-absent{background:#3a3f4d}
-.ex-arrow{width:42px;text-align:center;font-size:16px;color:#ffd75e;font-weight:900}
-.legend{font-size:13.5px;color:#cdd3e4;line-height:1.5}
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:10px}
-.stats-grid b{font-size:26px;display:block}
-.stats-grid span{font-size:11px;color:#9aa3b8;text-transform:uppercase;letter-spacing:.5px}
-#distBars{display:flex;flex-direction:column;gap:4px}
-.dist-row{display:flex;align-items:center;gap:8px;font-size:13px}
-.dist-bar{background:#3aa655;border-radius:4px;min-width:22px;text-align:right;padding:2px 6px;font-weight:800;color:#fff}
-.hidden{display:none!important}
-#endPanel{text-align:center}
-#endTitle{font-size:26px;margin-bottom:4px}
-#endAnswer{font-size:20px;color:#ffd75e;font-weight:900;letter-spacing:3px;margin-bottom:10px}
-#shareText{width:100%;min-height:86px;background:#12141c;color:#e8eaf0;border:1px solid #343a4d;border-radius:10px;padding:9px;font-size:14px;margin:10px 0;resize:vertical}
-.end-actions{display:flex;gap:8px;justify-content:center}
-#shareBtn{background:#3aa655;border-color:#3aa655;color:#fff}
-@media(max-width:900px){main{flex-direction:column;align-items:center}.right{width:100%;max-width:520px}}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Verdana, Geneva, sans-serif; background: #14102b; color: #f4f1ff; min-height: 100vh; }
+  #app { max-width: 1180px; margin: 0 auto; padding: 18px 20px 26px; }
+  header.top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .logo { font-size: 40px; font-weight: 900; letter-spacing: 2px; color: #ffd54d; text-shadow: 0 3px 0 #7a4d00; }
+  .logo span { color: #7ee0ff; text-shadow: 0 3px 0 #0b4d66; }
+  .tagline { font-size: 16px; color: #cfc6ff; font-weight: 700; }
+  .hudbar { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { background: #241a4d; border: 2px solid #4a3799; border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 15px; }
+  .pill b { color: #ffd54d; font-size: 19px; }
+  .pill.hot b { color: #ff8a5c; }
+  .screen { display: none; margin-top: 16px; }
+  .screen.on { display: block; }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
+  .modecard { border-radius: 16px; padding: 16px 14px; cursor: pointer; border: 3px solid rgba(255,255,255,.25); min-height: 168px; }
+  .modecard:hover { transform: translateY(-2px); }
+  .modecard h3 { font-size: 21px; margin-bottom: 6px; }
+  .modecard p { font-size: 13.5px; line-height: 1.45; color: #fff; opacity: .95; }
+  .modecard .best { margin-top: 8px; font-weight: 800; font-size: 13px; background: rgba(0,0,0,.28); display: inline-block; padding: 3px 9px; border-radius: 8px; }
+  .m-classic { background: linear-gradient(150deg, #5b3df0, #8a5cff); }
+  .m-blitz { background: linear-gradient(150deg, #e0483e, #ff8a3d); }
+  .m-daily { background: linear-gradient(150deg, #0e9bb5, #38d0a5); }
+  .m-zen { background: linear-gradient(150deg, #2e9e5b, #7bc950); }
+  .panels { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .panel { background: #1e1545; border: 2px solid #3d2c7d; border-radius: 16px; padding: 14px 16px; }
+  .panel h4 { font-size: 16px; color: #ffd54d; margin-bottom: 8px; letter-spacing: .5px; }
+  .panel p, .panel li { font-size: 13.5px; line-height: 1.5; color: #e6e0ff; }
+  .panel ul { margin-left: 16px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; }
+  .badge { font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 999px; background: #33256e; color: #9d8fff; border: 2px solid #4a3799; }
+  .badge.got { background: #ffd54d; color: #4d3200; border-color: #ffb300; }
+  .streak { font-size: 15px; font-weight: 800; }
+  .streak b { color: #ff8a5c; font-size: 22px; }
+  .board { display: grid; grid-template-columns: 1fr 300px; gap: 14px; }
+  .stage { background: #1e1545; border: 2px solid #3d2c7d; border-radius: 18px; padding: 16px; }
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  .chainlabel { font-size: 13px; font-weight: 800; color: #9d8fff; letter-spacing: 1px; }
+  .chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 44px; margin: 6px 0 10px; }
+  .chainword { background: #33256e; border: 2px solid #6a52d6; padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 16px; letter-spacing: 1px; }
+  .chainword b { color: #ffd54d; }
+  .chainlink { color: #7ee0ff; font-weight: 900; font-size: 18px; }
+  .needletter { font-size: 17px; font-weight: 800; }
+  .needletter b { display: inline-block; background: #ffd54d; color: #4d3200; width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 8px; font-size: 19px; }
+  .buildrow { display: flex; gap: 6px; min-height: 62px; margin: 12px 0; align-items: center; flex-wrap: wrap; }
+  .buildslot { width: 54px; height: 62px; border: 3px dashed #4a3799; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: #9d8fff; background: #171033; }
+  .buildslot.filled { border-style: solid; border-color: #ffd54d; background: #3a2c00; color: #ffd54d; }
+  .rack { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .tile { width: 62px; height: 70px; border-radius: 12px; border: 3px solid #8a5cff; background: linear-gradient(180deg, #4a3799, #2c1e63); color: #fff; font-size: 30px; font-weight: 900; cursor: pointer; position: relative; box-shadow: 0 4px 0 #170f38; }
+  .tile small { position: absolute; right: 6px; bottom: 4px; font-size: 12px; color: #ffd54d; }
+  .tile.gold { border-color: #ffb300; background: linear-gradient(180deg, #b97d00, #7a4d00); }
+  .tile.wild { border-color: #38d0a5; background: linear-gradient(180deg, #0e7a63, #083f34); }
+  .tile.used { opacity: .25; cursor: default; }
+  .tile:hover:not(.used) { transform: translateY(-3px); }
+  .draftrow { display: flex; gap: 10px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+  .draftrow .dlabel { font-weight: 800; color: #7ee0ff; font-size: 14px; }
+  .drafttile { width: 56px; height: 64px; border-radius: 12px; border: 3px solid #7ee0ff; background: #0b3550; color: #fff; font-size: 27px; font-weight: 900; cursor: pointer; }
+  .drafttile:hover { background: #12507a; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  button.act { border: none; border-radius: 12px; padding: 12px 20px; font-size: 16px; font-weight: 900; cursor: pointer; }
+  .play { background: #ffd54d; color: #4d3200; box-shadow: 0 4px 0 #b97d00; }
+  .clearb { background: #33256e; color: #e6e0ff; }
+  .hintb { background: #0e9bb5; color: #fff; }
+  .shuffleb { background: #5b3df0; color: #fff; }
+  .quitb { background: #4a2440; color: #ffb3d9; }
+  .msg { min-height: 26px; font-size: 16px; font-weight: 800; margin-top: 8px; }
+  .msg.good { color: #7bf59b; } .msg.bad { color: #ff8a8a; } .msg.info { color: #7ee0ff; }
+  .multbar { height: 18px; background: #171033; border-radius: 9px; overflow: hidden; border: 2px solid #4a3799; margin-top: 6px; }
+  .multfill { height: 100%; background: linear-gradient(90deg, #ffb300, #ff5c3d); width: 10%; }
+  .vsbar { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+  .vsbar .bar { flex: 1; height: 16px; background: #171033; border-radius: 8px; overflow: hidden; border: 2px solid #4a3799; display: flex; }
+  .vsbar .you { background: #ffd54d; height: 100%; }
+  .vsbar .rival { background: #ff5c8a; height: 100%; }
+  .wordlog { max-height: 190px; overflow: hidden; }
+  .wordlog div { font-size: 13.5px; padding: 3px 0; border-bottom: 1px solid #2c1e63; display: flex; justify-content: space-between; }
+  .wordlog .pts { color: #ffd54d; font-weight: 800; }
+  .timerbig { font-size: 30px; font-weight: 900; color: #ff8a5c; }
+  .quest { background: #0b3550; border: 2px solid #0e9bb5; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 700; }
+  .quest b { color: #7ee0ff; }
+  .endbox { text-align: center; padding: 10px 0; }
+  .endbox h2 { font-size: 34px; color: #ffd54d; margin-bottom: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+  .stat { background: #241a4d; border: 2px solid #4a3799; border-radius: 14px; padding: 12px; }
+  .stat .n { font-size: 28px; font-weight: 900; color: #7ee0ff; }
+  .stat .l { font-size: 12.5px; color: #cfc6ff; font-weight: 700; }
+  .sharecard { background: #171033; border: 2px dashed #6a52d6; border-radius: 14px; padding: 14px; font-family: monospace; font-size: 15px; white-space: pre-wrap; text-align: left; max-width: 560px; margin: 0 auto; }
+  .levelrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .lvl { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; background: #33256e; color: #9d8fff; border: 2px solid #4a3799; }
+  .lvl.done { background: #ffd54d; color: #4d3200; border-color: #ffb300; }
+  .lvl.now { background: #7ee0ff; color: #083f5c; border-color: #38d0a5; }
+  .kbd { background: #171033; border: 1px solid #6a52d6; border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-family: monospace; font-size: 12.5px; }
+  footer.note { margin-top: 14px; font-size: 12.5px; color: #9d8fff; text-align: center; }
 </style>
 </head>
 <body>
-<header><h1>TWISTLE</h1><div class="subtitle">The sliding-letter word game</div></header>
-<div class="controls">
-<button id="dailyBtn" type="button">Daily</button>
-<button id="endlessBtn" type="button">Endless</button>
-<label class="hard-wrap"><input id="hardToggle" type="checkbox"> Hard mode</label>
-<button id="howtoBtn" type="button">How to Play</button>
-<button id="statsBtn" type="button">Stats</button>
+<div id="app">
+  <header class="top">
+    <div>
+      <div class="logo">LEX<span>CHAIN</span></div>
+      <div class="tagline">Chain-draft word duels — every word must start where the last one ended!</div>
+    </div>
+    <div class="hudbar">
+      <div class="pill">SCORE <b id="hud-score">0</b></div>
+      <div class="pill hot">CHAIN <b id="hud-mult">x1</b></div>
+      <div class="pill">WORDS <b id="hud-words">0</b></div>
+      <div class="pill">LEVEL <b id="hud-level">1</b></div>
+    </div>
+  </header>
+  <div id="screen-menu" class="screen"></div>
+  <div id="screen-game" class="screen"></div>
+  <div id="screen-end" class="screen"></div>
+  <footer class="note">LEXCHAIN · 2,800-word lexicon · keyboard: type letters, <span class="kbd">Enter</span> play word, <span class="kbd">Backspace</span> undo letter, <span class="kbd">Esc</span> clear</footer>
 </div>
-<div id="message" role="status" aria-live="polite"></div>
-<main>
-<section class="left">
-<div id="board" aria-label="Game board"></div>
-<div id="trail"><h3>TWIST TRAIL</h3></div>
-<div id="keyboard" aria-label="Keyboard"></div>
-</section>
-<aside class="right">
-<section id="howto" class="card">
-<h2>How to Play</h2>
-<p>Guess the 5-letter word in 6 tries. Type a word and press Enter.</p>
-<p><b style="color:#3aa655">Green</b> = right letter, right spot. <b style="color:#c9a227">Yellow</b> = letter is in the word, wrong spot. <b style="color:#9aa3b8">Gray</b> = letter is not in the word.</p>
-<p><b>The Twist:</b> after each wrong guess, the Twist Trail shows how the answer's letters slide in the alphabet compared with your guess, position by position.</p>
-<p>↑ = the answer letter is later in the alphabet · ↓ = earlier · = = same letter. Dots show distance: 1 dot = 1–5 steps, 2 dots = 6–13 steps, 3 dots = 14–25 steps. Use alphabet reasoning to close in!</p>
-<p><b>Example — you guess CRANE:</b></p>
-<div class="example-row">
-<div class="ex-tile ex-correct">C</div>
-<div class="ex-tile ex-absent">R</div>
-<div class="ex-tile ex-present">A</div>
-<div class="ex-tile ex-absent">N</div>
-<div class="ex-tile ex-absent">E</div>
-</div>
-<div class="example-row">
-<div class="ex-arrow">=</div>
-<div class="ex-arrow">↓••</div>
-<div class="ex-arrow">↑•</div>
-<div class="ex-arrow">↓•••</div>
-<div class="ex-arrow">↑••</div>
-</div>
-<p class="legend">C is correct (=). A is in the word but in another spot, and this position's answer letter is a little after A (↑•). R, N and E are not in the word; their arrows still hint where each answer letter sits in the alphabet.</p>
-<p class="legend">Hard mode: revealed hints must be reused in later guesses.</p>
-</section>
-<section id="statsPanel" class="card hidden">
-<h2>Statistics</h2>
-<div class="stats-grid">
-<div><b id="statPlayed">0</b><span>Played</span></div>
-<div><b id="statWinPct">0</b><span>Win %</span></div>
-<div><b id="statStreak">0</b><span>Streak</span></div>
-<div><b id="statMaxStreak">0</b><span>Max streak</span></div>
-</div>
-<h2 style="font-size:15px">Guess distribution</h2>
-<div id="distBars"></div>
-</section>
-<section id="endPanel" class="card hidden">
-<div id="endTitle">You win!</div>
-<div id="endAnswer"></div>
-<textarea id="shareText" readonly></textarea>
-<div class="end-actions">
-<button id="shareBtn" type="button">Share</button>
-<button id="againBtn" type="button">Play again</button>
-</div>
-</section>
-</aside>
-</main>
-<script src="src/words.js"></script>
-<script src="src/game.js"></script>
+<script src="./src/words1.js"></script>
+<script src="./src/words2.js"></script>
+<script src="./src/words3.js"></script>
+<script src="./src/words4.js"></script>
+<script src="./src/words5.js"></script>
+<script src="./src/engine.js"></script>
+<script src="./src/ui.js"></script>
+<script src="./src/main.js"></script>
 </body>
 </html>
