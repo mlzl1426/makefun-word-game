@@ -1,129 +1,327 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LEXCHAIN — Chain-Draft Word Duels</title>
+<title>LEXCHAIN — draft a tile, chain the rival's last letter, bank x10</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Segoe UI", Verdana, Geneva, sans-serif; background: #14102b; color: #f4f1ff; min-height: 100vh; }
-  #app { max-width: 1180px; margin: 0 auto; padding: 18px 20px 26px; }
-  header.top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .logo { font-size: 40px; font-weight: 900; letter-spacing: 2px; color: #ffd54d; text-shadow: 0 3px 0 #7a4d00; }
-  .logo span { color: #7ee0ff; text-shadow: 0 3px 0 #0b4d66; }
-  .tagline { font-size: 16px; color: #cfc6ff; font-weight: 700; }
-  .hudbar { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
-  .pill { background: #241a4d; border: 2px solid #4a3799; border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 15px; }
-  .pill b { color: #ffd54d; font-size: 19px; }
-  .pill.hot b { color: #ff8a5c; }
-  .screen { display: none; margin-top: 16px; }
-  .screen.on { display: block; }
-  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; }
-  .modecard { border-radius: 16px; padding: 16px 14px; cursor: pointer; border: 3px solid rgba(255,255,255,.25); min-height: 168px; }
-  .modecard:hover { transform: translateY(-2px); }
-  .modecard h3 { font-size: 21px; margin-bottom: 6px; }
-  .modecard p { font-size: 13.5px; line-height: 1.45; color: #fff; opacity: .95; }
-  .modecard .best { margin-top: 8px; font-weight: 800; font-size: 13px; background: rgba(0,0,0,.28); display: inline-block; padding: 3px 9px; border-radius: 8px; }
-  .m-classic { background: linear-gradient(150deg, #5b3df0, #8a5cff); }
-  .m-blitz { background: linear-gradient(150deg, #e0483e, #ff8a3d); }
-  .m-daily { background: linear-gradient(150deg, #0e9bb5, #38d0a5); }
-  .m-zen { background: linear-gradient(150deg, #2e9e5b, #7bc950); }
-  .panels { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-top: 14px; }
-  .panel { background: #1e1545; border: 2px solid #3d2c7d; border-radius: 16px; padding: 14px 16px; }
-  .panel h4 { font-size: 16px; color: #ffd54d; margin-bottom: 8px; letter-spacing: .5px; }
-  .panel p, .panel li { font-size: 13.5px; line-height: 1.5; color: #e6e0ff; }
-  .panel ul { margin-left: 16px; }
-  .badges { display: flex; flex-wrap: wrap; gap: 7px; }
-  .badge { font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 999px; background: #33256e; color: #9d8fff; border: 2px solid #4a3799; }
-  .badge.got { background: #ffd54d; color: #4d3200; border-color: #ffb300; }
-  .streak { font-size: 15px; font-weight: 800; }
-  .streak b { color: #ff8a5c; font-size: 22px; }
-  .board { display: grid; grid-template-columns: 1fr 300px; gap: 14px; }
-  .stage { background: #1e1545; border: 2px solid #3d2c7d; border-radius: 18px; padding: 16px; }
-  .side { display: flex; flex-direction: column; gap: 12px; }
-  .chainlabel { font-size: 13px; font-weight: 800; color: #9d8fff; letter-spacing: 1px; }
-  .chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 44px; margin: 6px 0 10px; }
-  .chainword { background: #33256e; border: 2px solid #6a52d6; padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 16px; letter-spacing: 1px; }
-  .chainword b { color: #ffd54d; }
-  .chainlink { color: #7ee0ff; font-weight: 900; font-size: 18px; }
-  .needletter { font-size: 17px; font-weight: 800; }
-  .needletter b { display: inline-block; background: #ffd54d; color: #4d3200; width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 8px; font-size: 19px; }
-  .buildrow { display: flex; gap: 6px; min-height: 62px; margin: 12px 0; align-items: center; flex-wrap: wrap; }
-  .buildslot { width: 54px; height: 62px; border: 3px dashed #4a3799; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: #9d8fff; background: #171033; }
-  .buildslot.filled { border-style: solid; border-color: #ffd54d; background: #3a2c00; color: #ffd54d; }
-  .rack { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-  .tile { width: 62px; height: 70px; border-radius: 12px; border: 3px solid #8a5cff; background: linear-gradient(180deg, #4a3799, #2c1e63); color: #fff; font-size: 30px; font-weight: 900; cursor: pointer; position: relative; box-shadow: 0 4px 0 #170f38; }
-  .tile small { position: absolute; right: 6px; bottom: 4px; font-size: 12px; color: #ffd54d; }
-  .tile.gold { border-color: #ffb300; background: linear-gradient(180deg, #b97d00, #7a4d00); }
-  .tile.wild { border-color: #38d0a5; background: linear-gradient(180deg, #0e7a63, #083f34); }
-  .tile.used { opacity: .25; cursor: default; }
-  .tile:hover:not(.used) { transform: translateY(-3px); }
-  .draftrow { display: flex; gap: 10px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
-  .draftrow .dlabel { font-weight: 800; color: #7ee0ff; font-size: 14px; }
-  .drafttile { width: 56px; height: 64px; border-radius: 12px; border: 3px solid #7ee0ff; background: #0b3550; color: #fff; font-size: 27px; font-weight: 900; cursor: pointer; }
-  .drafttile:hover { background: #12507a; }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-  button.act { border: none; border-radius: 12px; padding: 12px 20px; font-size: 16px; font-weight: 900; cursor: pointer; }
-  .play { background: #ffd54d; color: #4d3200; box-shadow: 0 4px 0 #b97d00; }
-  .clearb { background: #33256e; color: #e6e0ff; }
-  .hintb { background: #0e9bb5; color: #fff; }
-  .shuffleb { background: #5b3df0; color: #fff; }
-  .quitb { background: #4a2440; color: #ffb3d9; }
-  .msg { min-height: 26px; font-size: 16px; font-weight: 800; margin-top: 8px; }
-  .msg.good { color: #7bf59b; } .msg.bad { color: #ff8a8a; } .msg.info { color: #7ee0ff; }
-  .multbar { height: 18px; background: #171033; border-radius: 9px; overflow: hidden; border: 2px solid #4a3799; margin-top: 6px; }
-  .multfill { height: 100%; background: linear-gradient(90deg, #ffb300, #ff5c3d); width: 10%; }
-  .vsbar { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
-  .vsbar .bar { flex: 1; height: 16px; background: #171033; border-radius: 8px; overflow: hidden; border: 2px solid #4a3799; display: flex; }
-  .vsbar .you { background: #ffd54d; height: 100%; }
-  .vsbar .rival { background: #ff5c8a; height: 100%; }
-  .wordlog { max-height: 190px; overflow: hidden; }
-  .wordlog div { font-size: 13.5px; padding: 3px 0; border-bottom: 1px solid #2c1e63; display: flex; justify-content: space-between; }
-  .wordlog .pts { color: #ffd54d; font-weight: 800; }
-  .timerbig { font-size: 30px; font-weight: 900; color: #ff8a5c; }
-  .quest { background: #0b3550; border: 2px solid #0e9bb5; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 700; }
-  .quest b { color: #7ee0ff; }
-  .endbox { text-align: center; padding: 10px 0; }
-  .endbox h2 { font-size: 34px; color: #ffd54d; margin-bottom: 6px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
-  .stat { background: #241a4d; border: 2px solid #4a3799; border-radius: 14px; padding: 12px; }
-  .stat .n { font-size: 28px; font-weight: 900; color: #7ee0ff; }
-  .stat .l { font-size: 12.5px; color: #cfc6ff; font-weight: 700; }
-  .sharecard { background: #171033; border: 2px dashed #6a52d6; border-radius: 14px; padding: 14px; font-family: monospace; font-size: 15px; white-space: pre-wrap; text-align: left; max-width: 560px; margin: 0 auto; }
-  .levelrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .lvl { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; background: #33256e; color: #9d8fff; border: 2px solid #4a3799; }
-  .lvl.done { background: #ffd54d; color: #4d3200; border-color: #ffb300; }
-  .lvl.now { background: #7ee0ff; color: #083f5c; border-color: #38d0a5; }
-  .kbd { background: #171033; border: 1px solid #6a52d6; border-bottom-width: 3px; border-radius: 6px; padding: 1px 7px; font-family: monospace; font-size: 12.5px; }
-  footer.note { margin-top: 14px; font-size: 12.5px; color: #9d8fff; text-align: center; }
+  :root {
+    --bg: #0b1026; --panel: #151c3d; --panel2: #1c2450; --ink: #eef1ff;
+    --muted: #9aa5d6; --teal: #2dd4bf; --gold: #fbbf24; --rose: #fb4d6d;
+    --violet: #a78bfa; --green: #4ade80; --orange: #fb923c; --line: #2a3468;
+  }
+  body {
+    background: radial-gradient(1100px 620px at 50% -10%, #1d2760 0%, var(--bg) 58%);
+    color: var(--ink); font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh; display: flex; justify-content: center; padding: 10px;
+  }
+  #app { width: min(1240px, 100%); }
+  header.top {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 8px 16px;
+  }
+  .logo { font-size: 30px; font-weight: 900; letter-spacing: 2px; }
+  .logo .chain { color: var(--teal); }
+  .tagline { font-size: 16px; color: var(--gold); font-weight: 700; }
+  .top .spacer { flex: 1; }
+  .levelbox { text-align: right; min-width: 230px; }
+  .levelbox .lvl { font-size: 18px; font-weight: 800; }
+  .xpbar { height: 12px; background: #0a0e24; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; margin-top: 4px; }
+  .xpfill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--green)); }
+  .levelbox .xptext { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .modechip { background: var(--panel2); border: 2px solid var(--teal); color: var(--teal); border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: 15px; }
+  body[data-mode="blitz"] .modechip { border-color: var(--orange); color: var(--orange); }
+  body[data-mode="daily"] .modechip { border-color: var(--violet); color: var(--violet); }
+  body[data-mode="zen"] .modechip { border-color: var(--green); color: var(--green); }
+
+  .screen { display: none; margin-top: 10px; }
+  .screen.active { display: block; }
+
+  /* ---- home ---- */
+  .hero { text-align: center; padding: 26px 10px 6px; }
+  .hero h1 { font-size: 64px; letter-spacing: 4px; font-weight: 900; }
+  .hero h1 .chain { color: var(--teal); }
+  .hero p.sub { font-size: 21px; color: var(--gold); font-weight: 700; margin-top: 6px; }
+  .hero p.how { font-size: 16px; color: var(--muted); margin: 12px auto 0; max-width: 880px; line-height: 1.5; }
+  .modegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
+  .modecard {
+    background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 18px 14px;
+    cursor: pointer; text-align: center; transition: transform .08s, border-color .08s;
+  }
+  .modecard:hover { transform: translateY(-3px); }
+  .modecard .icon { font-size: 40px; }
+  .modecard h3 { font-size: 22px; margin: 8px 0 4px; letter-spacing: 1px; }
+  .modecard p { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .modecard.duel { border-color: var(--teal); } .modecard.duel h3 { color: var(--teal); }
+  .modecard.blitz { border-color: var(--orange); } .modecard.blitz h3 { color: var(--orange); }
+  .modecard.daily { border-color: var(--violet); } .modecard.daily h3 { color: var(--violet); }
+  .modecard.zen { border-color: var(--green); } .modecard.zen h3 { color: var(--green); }
+  .homebar { display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+  .btn {
+    background: var(--teal); color: #06231e; border: none; border-radius: 12px; padding: 12px 26px;
+    font-size: 17px; font-weight: 900; cursor: pointer; letter-spacing: .5px;
+  }
+  .btn.ghost { background: var(--panel2); color: var(--ink); border: 2px solid var(--line); }
+  .btn.gold { background: var(--gold); color: #3a2a02; }
+  .howpanel { background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 16px 20px; margin-top: 18px; }
+  .howpanel h3 { font-size: 18px; color: var(--gold); margin-bottom: 8px; }
+  .howpanel ol { margin-left: 22px; font-size: 15.5px; line-height: 1.65; }
+  .howpanel b { color: var(--teal); }
+  .howpanel .goldw { color: var(--gold); font-weight: 800; }
+
+  /* ---- play ---- */
+  .arena { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 12px; }
+  .fighter { background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; text-align: center; }
+  .fighter.you { border-color: var(--teal); }
+  .fighter.vex { border-color: var(--rose); }
+  .avatar { font-size: 44px; line-height: 1.05; }
+  .fighter .name { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+  .fighter.you .name { color: var(--teal); } .fighter.vex .name { color: var(--rose); }
+  .hpbar { height: 20px; background: #0a0e24; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 8px 0 4px; }
+  .hpfill { height: 100%; transition: width .3s; }
+  .you .hpfill { background: linear-gradient(90deg, #14b8a6, var(--green)); }
+  .vex .hpfill { background: linear-gradient(90deg, #e11d48, var(--rose)); }
+  .hptext { font-size: 15px; font-weight: 800; }
+  .score { font-size: 26px; font-weight: 900; margin-top: 2px; }
+  .scorelabel { font-size: 12px; color: var(--muted); letter-spacing: 2px; }
+  .centerbox { background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; text-align: center; }
+  .needlabel { font-size: 14px; color: var(--muted); letter-spacing: 2px; font-weight: 700; }
+  .needletter { font-size: 58px; font-weight: 900; color: var(--gold); line-height: 1.05; text-shadow: 0 0 22px rgba(251,191,36,.45); }
+  .needhint { font-size: 15px; color: var(--ink); }
+  .timer { font-size: 26px; font-weight: 900; color: var(--orange); margin-top: 4px; }
+  .turninfo { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .chainmeter { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 9px 14px; }
+  .chainmeter .clabel { font-size: 16px; font-weight: 900; letter-spacing: 1px; white-space: nowrap; }
+  .segments { display: flex; gap: 5px; flex: 1; }
+  .seg { flex: 1; height: 26px; border-radius: 6px; background: #0a0e24; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--muted); }
+  .seg.on { background: linear-gradient(180deg, #f59e0b, #d97706); color: #fff7e0; border-color: #fbbf24; }
+  .seg.hot { background: linear-gradient(180deg, #f43f5e, #be123c); border-color: #fb7185; }
+  .chainval { font-size: 30px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+
+  .draftrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .tile {
+    border-radius: 18px; padding: 10px 10px 8px; text-align: center; cursor: pointer; user-select: none;
+    background: linear-gradient(180deg, #26306b, #1a2150); border: 3px solid var(--line); position: relative;
+    transition: transform .08s, border-color .08s, box-shadow .08s;
+  }
+  .tile:hover { transform: translateY(-3px); }
+  .tile .letter { font-size: 50px; font-weight: 900; line-height: 1; }
+  .tile .kind { font-size: 14px; font-weight: 900; letter-spacing: 2px; margin-top: 6px; }
+  .tile .desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .tile .pts { position: absolute; top: 10px; right: 14px; font-size: 18px; font-weight: 900; color: var(--muted); }
+  .tile.plain .kind { color: var(--teal); }
+  .tile.gold { background: linear-gradient(180deg, #92600a, #6b4503); border-color: var(--gold); box-shadow: 0 0 24px rgba(251,191,36,.35); }
+  .tile.gold .kind { color: var(--gold); } .tile.gold .letter { color: #ffe9a8; }
+  .tile.wild { background: linear-gradient(180deg, #4c1d95, #2e1065); border-color: var(--violet); box-shadow: 0 0 24px rgba(167,139,250,.35); }
+  .tile.wild .kind { color: var(--violet); } .tile.wild .letter { color: #ddd6fe; }
+  .tile.picked { border-color: #fff; box-shadow: 0 0 0 3px #fff inset, 0 0 26px rgba(255,255,255,.35); transform: translateY(-4px) scale(1.02); }
+  .tile.dim { opacity: .45; }
+  .draftlabel { text-align: center; font-size: 17px; font-weight: 800; margin-top: 10px; color: var(--gold); letter-spacing: 1px; }
+
+  .wordrow { display: flex; gap: 12px; align-items: stretch; margin-top: 9px; }
+  .wordbox { flex: 1; background: #0a0e24; border: 3px solid var(--teal); border-radius: 14px; min-height: 62px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; flex-wrap: wrap; }
+  .wordbox.invalid { border-color: var(--rose); }
+  .wordbox .wletter { font-size: 38px; font-weight: 900; width: 46px; height: 50px; display: flex; align-items: center; justify-content: center; background: var(--panel2); border: 2px solid var(--line); border-radius: 10px; }
+  .wordbox .wletter.first { border-color: var(--gold); color: var(--gold); }
+  .wordbox .wletter.tilehit { background: #92600a; border-color: var(--gold); color: #ffe9a8; }
+  .wordbox .placeholder { color: var(--muted); font-size: 18px; }
+  .wordrow .btn { font-size: 20px; padding: 0 30px; }
+  .eventline { text-align: center; font-size: 18px; font-weight: 800; min-height: 26px; margin-top: 7px; }
+  .eventline.good { color: var(--green); } .eventline.bad { color: var(--rose); } .eventline.info { color: var(--gold); }
+
+  .ribbon { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 7px; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 8px 12px; min-height: 48px; }
+  .ribbon .rlabel { font-size: 13px; color: var(--muted); font-weight: 800; letter-spacing: 1px; }
+  .chip { border-radius: 999px; padding: 5px 13px; font-size: 16px; font-weight: 900; letter-spacing: 1px; }
+  .chip.you { background: #0f3d36; color: var(--teal); border: 2px solid var(--teal); }
+  .chip.vex { background: #45101d; color: var(--rose); border: 2px solid var(--rose); }
+  .chip .cpts { font-size: 12px; opacity: .85; margin-left: 5px; }
+  .arrow { color: var(--gold); font-weight: 900; font-size: 18px; }
+  .playbar { display: flex; gap: 10px; justify-content: center; margin-top: 9px; flex-wrap: wrap; }
+  .footerhow { text-align: center; color: var(--muted); font-size: 14px; margin-top: 8px; line-height: 1.5; }
+  .footerhow b { color: var(--ink); }
+
+  .popups { position: relative; height: 0; }
+  .popup { position: absolute; font-size: 24px; font-weight: 900; pointer-events: none; animation: rise 1.1s ease-out forwards; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
+
+  /* ---- result ---- */
+  .resultcard { text-align: center; background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 30px 20px; }
+  .resultcard .big { font-size: 56px; font-weight: 900; letter-spacing: 2px; }
+  .resultcard .big.win { color: var(--green); } .resultcard .big.lose { color: var(--rose); }
+  .resultstats { display: flex; gap: 14px; justify-content: center; margin: 20px 0; flex-wrap: wrap; }
+  .stat { background: var(--panel2); border: 2px solid var(--line); border-radius: 14px; padding: 12px 20px; min-width: 150px; }
+  .stat .v { font-size: 30px; font-weight: 900; color: var(--gold); }
+  .stat .k { font-size: 12px; color: var(--muted); letter-spacing: 1.5px; margin-top: 2px; }
+  .unlockline { font-size: 17px; color: var(--violet); font-weight: 800; min-height: 24px; }
+
+  /* ---- progress ---- */
+  .proggrid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 14px; }
+  .progcard { background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 18px; }
+  .progcard h3 { font-size: 19px; color: var(--green); margin-bottom: 12px; letter-spacing: 1px; }
+  .biglevel { font-size: 54px; font-weight: 900; text-align: center; color: var(--teal); }
+  .progstats { font-size: 16px; line-height: 1.9; }
+  .progstats b { color: var(--gold); float: right; }
+  .achgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .ach { border: 2px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; background: #0d1230; opacity: .55; }
+  .ach.got { opacity: 1; border-color: var(--gold); background: #241a04; }
+  .ach .aicon { font-size: 30px; }
+  .ach .aname { font-size: 14.5px; font-weight: 900; margin-top: 3px; }
+  .ach .adesc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .dailybanner { background: linear-gradient(90deg, #2e1065, #1c2450); border: 2px solid var(--violet); border-radius: 14px; padding: 8px 16px; display: flex; gap: 18px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .dailybanner .dicon { font-size: 32px; }
+  .dailybanner .dtext { font-size: 17px; font-weight: 800; }
+  .dailybanner .dsub { font-size: 13.5px; color: var(--muted); }
+  .pips { display: flex; gap: 5px; }
+  .pip { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--violet); }
+  .pip.on { background: var(--violet); }
 </style>
 </head>
-<body>
+<body data-mode="duel">
 <div id="app">
   <header class="top">
     <div>
-      <div class="logo">LEX<span>CHAIN</span></div>
-      <div class="tagline">Chain-draft word duels — every word must start where the last one ended!</div>
+      <div class="logo">LEX<span class="chain">CHAIN</span></div>
+      <div class="tagline">Draft a tile · chain the rival's last letter · bank x10</div>
     </div>
-    <div class="hudbar">
-      <div class="pill">SCORE <b id="hud-score">0</b></div>
-      <div class="pill hot">CHAIN <b id="hud-mult">x1</b></div>
-      <div class="pill">WORDS <b id="hud-words">0</b></div>
-      <div class="pill">LEVEL <b id="hud-level">1</b></div>
+    <div class="spacer"></div>
+    <span class="modechip" id="mode-chip">⚔ DUEL</span>
+    <div class="levelbox">
+      <div class="lvl" id="top-level">Level 1 · Word Rookie</div>
+      <div class="xpbar"><div class="xpfill" id="top-xpfill" style="width:0%"></div></div>
+      <div class="xptext" id="top-xptext">0 XP</div>
     </div>
   </header>
-  <div id="screen-menu" class="screen"></div>
-  <div id="screen-game" class="screen"></div>
-  <div id="screen-end" class="screen"></div>
-  <footer class="note">LEXCHAIN · 2,800-word lexicon · keyboard: type letters, <span class="kbd">Enter</span> play word, <span class="kbd">Backspace</span> undo letter, <span class="kbd">Esc</span> clear</footer>
+
+  <!-- HOME -->
+  <section class="screen" id="screen-home">
+    <div class="hero">
+      <h1>LEX<span class="chain">CHAIN</span></h1>
+      <p class="sub">Draft a tile, chain the rival's last letter, bank x10 before VEX banks you.</p>
+      <p class="how">A word duel built on one rule: your word must <b>start with the last letter of your rival's word</b>.
+      Draft 1 of 3 letter tiles each turn, weave that letter into your word, and every clean chain link raises your
+      multiplier toward <b>x10</b>. Gold tiles double your score. Wild tiles fit anywhere.</p>
+    </div>
+    <div class="modegrid">
+      <div class="modecard duel" data-start="duel"><div class="icon">⚔️</div><h3>DUEL</h3><p>Face VEX head-to-head. Chain words, deal damage, drop the rival to 0 HP.</p></div>
+      <div class="modecard blitz" data-start="blitz"><div class="icon">⚡</div><h3>BLITZ 60s</h3><p>Sixty seconds, one endless chain. How high can the multiplier climb?</p></div>
+      <div class="modecard daily" data-start="daily"><div class="icon">☀️</div><h3>DAILY CHAIN</h3><p>Today's seeded chain: link 12 words to clear it and keep the streak alive.</p></div>
+      <div class="modecard zen" data-start="zen"><div class="icon">🌿</div><h3>ZEN</h3><p>No timer, no rival. Just you, the chain, and <span id="zen-lexicon">4,000</span> words.</p></div>
+    </div>
+    <div class="howpanel">
+      <h3>HOW TO PLAY — the whole game in four steps</h3>
+      <ol>
+        <li><b>Draft</b> 1 of the 3 tiles (click it, or press 1–3). <span class="goldw">GOLD</span> doubles your word's score; <span class="goldw">WILD ★</span> counts as any letter.</li>
+        <li><b>Chain:</b> type a word (3+ letters) that <b>starts with the big gold letter</b> — the last letter of the previous word — and contains your drafted letter.</li>
+        <li><b>Bank:</b> every clean link raises the chain meter <b>x1 → x10</b>. Longer, rarer-letter words pay more; in a duel they also deal damage.</li>
+        <li><b>Win:</b> drop VEX to 0 HP before your 30-second turn timer runs out. Enter submits; Backspace edits.</li>
+      </ol>
+    </div>
+    <div class="homebar">
+      <button class="btn gold" id="btn-progress">🏆 Achievements &amp; Progress</button>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="screen-play">
+    <div class="dailybanner" id="daily-banner" style="display:none">
+      <div class="dicon">☀️</div>
+      <div>
+        <div class="dtext" id="daily-title">Daily Chain</div>
+        <div class="dsub" id="daily-sub">Link 12 words to clear today's chain</div>
+      </div>
+      <div class="pips" id="daily-pips"></div>
+      <div class="dtext" id="daily-streak">🔥 streak 0</div>
+    </div>
+    <div class="arena">
+      <div class="fighter you">
+        <div class="avatar">🧙</div>
+        <div class="name">YOU</div>
+        <div class="hpbar"><div class="hpfill" id="you-hp" style="width:100%"></div></div>
+        <div class="hptext" id="you-hptext">100 HP</div>
+        <div class="score" id="you-score">0</div>
+        <div class="scorelabel">YOUR SCORE</div>
+      </div>
+      <div class="centerbox">
+        <div class="needlabel">START YOUR WORD WITH</div>
+        <div class="needletter" id="need-letter">E</div>
+        <div class="needhint" id="need-hint">the last letter of VEX's word</div>
+        <div class="timer" id="timer">⏱ 30</div>
+        <div class="turninfo" id="turn-info">Turn 1 · VEX is watching</div>
+      </div>
+      <div class="fighter vex">
+        <div class="avatar" id="vex-avatar">🤖</div>
+        <div class="name" id="vex-name">VEX</div>
+        <div class="hpbar"><div class="hpfill" id="vex-hp" style="width:100%"></div></div>
+        <div class="hptext" id="vex-hptext">100 HP</div>
+        <div class="score" id="vex-score">0</div>
+        <div class="scorelabel" id="vex-scorelabel">RIVAL SCORE</div>
+      </div>
+    </div>
+    <div class="chainmeter">
+      <div class="clabel">⛓ CHAIN</div>
+      <div class="segments" id="chain-segments"></div>
+      <div class="chainval" id="chain-val">x1</div>
+    </div>
+    <div class="draftlabel" id="draft-label">① DRAFT A TILE — click one (or press 1–3)</div>
+    <div class="draftrow" id="draft-row"></div>
+    <div class="popups" id="popups"></div>
+    <div class="wordrow">
+      <div class="wordbox" id="wordbox"><span class="placeholder">draft a tile, then type your word…</span></div>
+      <button class="btn" id="btn-submit">PLAY WORD ↵</button>
+    </div>
+    <div class="eventline info" id="event-line">Draft a tile to begin.</div>
+    <div class="ribbon" id="ribbon"><span class="rlabel">CHAIN:</span></div>
+    <div class="playbar">
+      <button class="btn ghost" id="btn-quit">← Modes</button>
+      <button class="btn ghost" id="btn-restart">↻ Restart</button>
+      <button class="btn ghost" id="btn-how">? How to play</button>
+    </div>
+    <p class="footerhow"><b>Rules:</b> word starts with the gold letter · contains your drafted tile · 3+ letters ·
+    <b>GOLD</b> = double score · <b>WILD ★</b> = any letter · clean links raise the chain to <b>x10</b> · timeout resets it to x1.</p>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="resultcard">
+      <div class="big win" id="result-title">VICTORY!</div>
+      <p id="result-sub" style="font-size:18px;color:var(--muted);margin-top:6px">VEX is out of HP.</p>
+      <div class="resultstats">
+        <div class="stat"><div class="v" id="rs-score">0</div><div class="k">SCORE</div></div>
+        <div class="stat"><div class="v" id="rs-chain">x1</div><div class="k">BEST CHAIN</div></div>
+        <div class="stat"><div class="v" id="rs-words">0</div><div class="k">WORDS PLAYED</div></div>
+        <div class="stat"><div class="v" id="rs-xp">+0</div><div class="k">XP EARNED</div></div>
+      </div>
+      <div class="unlockline" id="result-unlocks"></div>
+      <div class="playbar">
+        <button class="btn" id="btn-rematch">↻ Rematch</button>
+        <button class="btn ghost" id="btn-home">← Modes</button>
+        <button class="btn ghost" id="btn-progress2">🏆 Progress</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="screen" id="screen-progress">
+    <div class="proggrid">
+      <div class="progcard">
+        <h3>⭐ YOUR WORDSMITH PROFILE</h3>
+        <div class="biglevel" id="prog-level">Lv 1</div>
+        <div class="xpbar" style="height:16px"><div class="xpfill" id="prog-xpfill" style="width:0%"></div></div>
+        <div class="progstats" id="prog-stats" style="margin-top:12px"></div>
+      </div>
+      <div class="progcard">
+        <h3>🏆 ACHIEVEMENTS <span id="ach-count" style="color:var(--gold)"></span></h3>
+        <div class="achgrid" id="ach-grid"></div>
+      </div>
+    </div>
+    <div class="playbar">
+      <button class="btn ghost" id="btn-progress-back">← Back</button>
+      <button class="btn" id="btn-progress-duel">⚔ Duel VEX</button>
+    </div>
+  </section>
 </div>
-<script src="./src/words1.js"></script>
-<script src="./src/words2.js"></script>
-<script src="./src/words3.js"></script>
-<script src="./src/words4.js"></script>
-<script src="./src/words5.js"></script>
-<script src="./src/engine.js"></script>
-<script src="./src/ui.js"></script>
-<script src="./src/main.js"></script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

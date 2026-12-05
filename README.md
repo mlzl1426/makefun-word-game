@@ -1,43 +1,49 @@
-# LEXCHAIN — Chain-Draft Word Duels: 4 Modes, 2,800-Word Lexicon, x10 Chain Multipliers, Daily Quests, Rival AI
+# LEXCHAIN — draft a tile, chain the rival's last letter, bank x10
 
-[![make.fun · u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
-[![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/mlzl1426/makefun-word-game/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
-[![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/mlzl1426/makefun-word-game/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![make.fun](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/mlzl1426/makefun-word-game/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/leaderboard)
+[![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/mlzl1426/makefun-word-game/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
-## The twist
+A word duel built on one rule: **your word must start with the last letter of your rival's word.**
 
-LEXCHAIN is not another guess-the-hidden-word game. You **build** words from a letter rack, and every word must **start with the last letter of the word before it** — a living chain you can see growing across the screen. Each turn you may also **draft** one of three offered tiles into your rack, swapping out your weakest tile. Every link raises your chain multiplier up to **x10**; a failed word resets it. Gold tiles pay +10, WILD tiles (level 3+) stand for any letter, and long words earn length bonuses.
+Each turn you draft 1 of 3 letter tiles, weave that letter into a word that chains off
+VEX's last word, and every clean link raises your chain multiplier toward **x10**.
+GOLD tiles double your word's score; WILD tiles count as any letter. In a duel, your
+score is also damage — drop VEX to 0 HP before your 30-second turn timer runs out.
 
 ## Modes
 
-- **Classic Duel** — 12 rounds against the Rival AI. First to 300 points wins; the Rival answers every word you play and steals your chain letter.
-- **Blitz 60s** — 60 seconds to chain as fast as you can. Score 200+ to win.
-- **Daily Quest** — a date-seeded quest with three missions (long words, chain multipliers, gold tiles, score targets) and a day-streak tracker.
-- **Zen Endless** — no timer, no rival. Grow your word collection and climb levels at your own pace.
+- **⚔ Duel** — head-to-head against VEX, HP bars and turn timers.
+- **⚡ Blitz 60s** — sixty seconds, one endless chain, score attack.
+- **☀ Daily Chain** — a date-seeded chain of 12 links, with a streak to protect.
+- **🌿 Zen** — no timer, no rival, just the chain.
 
-## Systems
+## Depth
 
-- **2,800-word lexicon** split across five themed chunks (everyday words, nature, verbs, chain-friendly words for every starting letter).
-- **Progression**: levels, XP, word collection, best scores per mode, daily streaks.
-- **8 achievements**: First Word, Chain x5, Chain x10, 7-Letter Word, Gold Rush, 500 Club, Daily Done, 50 Words.
-- **Helpers**: 3 hints and 3 shuffles per game; hints always find a real chain-valid word in your rack.
-- **Share card**: every finished game produces a copyable summary with score, best chain, longest word and your chain.
+- 4,202-word lexicon across four hand-built word lists, every starting letter covered.
+- Letter-point scoring (rare letters pay more), length bonuses, gold ×2, chain x1–x10.
+- Levels, XP, 12 achievements, a word-collection counter, daily streaks — all persisted.
+- A rival AI that shops the same lexicon and answers harder as the duel goes on.
+- Synthesized WebAudio feedback; no audio files, no network, no build step.
 
-## Controls
+## Run it
 
-Click tiles or type letters. `Enter` plays the word, `Backspace` removes a letter, `Esc` clears the build row. Draft tiles swap into your rack with one click.
+Serve `game/` with any static server and open `index.html`, or locally:
 
-## Structure
+```
+node serve.ts
+```
 
-- `game/index.html` — page shell and styles
-- `game/src/words1.js` … `words5.js` — the lexicon
-- `game/src/engine.js` — chain-draft rules, scoring, rival AI, daily quests, progression
-- `game/src/ui.js` — menu, game board, results and share card
-- `game/src/main.js` — boot and deterministic screenshot scenes
-- `main.ts` — hand-in program (explicit file list, writes the dossier)
+`main.ts` hands the entry in: it copies `game/` and the four screenshots to `/output`
+and writes `dossier.json` with the vendored make.fun library.
 
-Pure vanilla JavaScript, no network requests, runs from any static file server. Open `game/index.html` in desktop Chrome to play.
+## Layout
 
-## License
+- `game/src/words-*.js` — the lexicon, in four parts.
+- `game/src/lexicon.js` — word set, scoring, move validation.
+- `game/src/duel.js` — chain-draft rules, rival AI, the four modes.
+- `game/src/render.js` — every screen, painted from game state.
+- `game/src/progress.js` — XP, levels, achievements.
+- `game/src/input.js`, `game/src/audio.js`, `game/src/rng.js`, `game/src/main.js` — input, synth, seeded RNG, boot.
 
-MIT — see `LICENSE`.
+MIT licensed. Built for the make.fun word-game bounty.
